@@ -1,9 +1,9 @@
 # EU Freight Rate Risk Monitor - Category Manager Edition
 
-This is the category-manager edition of my EU Freight Rate Risk Monitor: the same
+This is the category-manager audience edition of my EU Freight Rate Risk Monitor: the same
 analysis, presented for tender-timing and budget decisions. Canonical study repo:
 [freight-rate-risk-monitor](https://github.com/khareparag/freight-rate-risk-monitor)
-(analysis synced July 2026). Pricing edition:
+(analysis synced 28 December 2026, issues and contributions go there). Pricing edition:
 [freight-pricing-volatility](https://github.com/khareparag/freight-pricing-volatility).
 Streaming extension: [freight-rate-stream](https://github.com/khareparag/freight-rate-stream).
 
@@ -24,7 +24,7 @@ Air peaks in Q2, climbing about 3.2% into the spring quarter. Across 85 backtest
 market-years, locking air at trough-season levels (Q4 to Q1) beat peak-season locks in
 75% of years, average edge 1.8% - in Germany, 8 years of 9. On the same 10 million euro,
 timing alone is worth roughly 180,000 euro. Out of sample, the Q2 climb repeated in
-10 of 12 market-years across 2024 and 2025.
+10 of 12 market-years across 2024 and 2025, and in 5 of 6 markets in 2026.
 
 ## Respect the exceptions
 The rule is not uniform, and this is the point. In Poland road is the volatile mode, not
@@ -40,8 +40,7 @@ Open it live, no sign-in needed: https://app.powerbi.com/view?r=eyJrIjoiMjMxOTdk
 Power BI Desktop file: [dashboard/Rate_Risk_Monitor.pbix](dashboard/Rate_Risk_Monitor.pbix).
 Full write-up: [dashboard/Freight_Rate_Risk_Monitor_Report.pdf](dashboard/Freight_Rate_Risk_Monitor_Report.pdf).
 Presentation: [dashboard/Freight_Rate_Risk_Monitor_Presentation.pdf](dashboard/Freight_Rate_Risk_Monitor_Presentation.pdf).
-A self-built live monitor carries the same tests and refreshes each quarter from the
-public sources.
+A self-built live monitor carries the same tests.
 Live monitor: https://khareparag.github.io/freight-rate-risk-monitor/
 Full write-up for category managers: https://rfq.ch/projects/tender-timing/
 
@@ -53,11 +52,15 @@ The story: https://rfq.ch/projects/freight-rate-stream/
 
 ## Reproduce it
 ```
-pip install pandas scipy matplotlib
+pip install -r requirements.txt
 python code/analysis_fr.py        # six-state pipeline, writes results_6.json
 python code/analysis_upgrades.py  # backtest, robustness, out-of-sample
+python code/check_results.py      # headline figures and committed results still hold
 ```
-results/ holds the machine-readable outputs every number above is checked against.
+The inputs are stored in data/. The notebook in code/ is the original executed version, kept as
+a record. The Power BI file, report and presentation were not rebuilt in the December 2026 sync.
+results/ holds the machine-readable outputs. Code and documentation are MIT, the data keeps the
+Eurostat and INSEE terms: [data/DATA_SOURCES.md](data/DATA_SOURCES.md).
 
 ## Author
 Parag Khare. Twelve-plus years in freight pricing, tendering and procurement, seller and

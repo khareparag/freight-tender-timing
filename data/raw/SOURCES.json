@@ -1,0 +1,43 @@
+{
+  "retrieved": "2026-12-28",
+  "series": [
+    {
+      "file": "data/raw/eurostat_sts_sepp_q_H51_air.csv",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/sts_sepp_q/Q.PRC_PRR.H51.NSA.I21.DE+IT+ES+NL+PL+FR?format=SDMX-CSV&compressed=false",
+      "source_last_update": "21/12/26 23:00:00",
+      "latest_quarter": {
+        "DE": "2026-Q3",
+        "ES": "2026-Q3",
+        "IT": "2026-Q3",
+        "NL": "2026-Q3",
+        "PL": "2026-Q3"
+      }
+    },
+    {
+      "file": "data/raw/eurostat_sts_sepp_q_H494_road.csv",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/sts_sepp_q/Q.PRC_PRR.H494.NSA.I21.DE+IT+ES+NL+PL+FR?format=SDMX-CSV&compressed=false",
+      "source_last_update": "21/12/26 23:00:00",
+      "latest_quarter": {
+        "DE": "2023-Q4",
+        "ES": "2023-Q4",
+        "FR": "2024-Q1",
+        "IT": "2023-Q4",
+        "NL": "2023-Q4",
+        "PL": "2023-Q4"
+      }
+    },
+    {
+      "file": "data/FR_air_freight_INSEE_010766683.csv",
+      "url": "https://api.insee.fr/series/BDM/data/SERIES_BDM/010766683",
+      "source_last_update": "2026-11-26",
+      "latest_quarter": {
+        "FR": "2026-Q3"
+      },
+      "provisional": [
+        "2026-Q1",
+        "2026-Q2",
+        "2026-Q3"
+      ]
+    }
+  ]
+}

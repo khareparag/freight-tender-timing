@@ -1,13 +1,14 @@
-import json, warnings, os
+import json, warnings
+from pathlib import Path
 import numpy as np, pandas as pd
 from scipy import stats
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 warnings.filterwarnings("ignore")
 
-BASE="/sessions/zen-vibrant-ritchie/mnt/Claude Application Files/Liora Project"
-DATA=BASE+"/Freight_Rate_Data"; RB=BASE+"/Freight_Project_Workspace/Reference_Build"
-os.makedirs(RB+"/figures_6", exist_ok=True)
+ROOT=Path(__file__).resolve().parents[1]
+RAW=ROOT/"data"/"raw"; FIG=ROOT/"figures"
+FIG.mkdir(exist_ok=True)
 CUT=pd.Timestamp(2024,3,31)
 
 def qend(s):
@@ -16,9 +17,9 @@ def load(path):
     raw=pd.read_csv(path)
     f=raw[(raw.indic_bt=="PRC_PRR")&(raw.unit=="I21")&(raw.s_adj=="NSA")].copy()
     f["date"]=f["TIME_PERIOD"].map(qend); return f
-air=load(DATA+"/Air/Eurostat_Air_Transport_Price_Index_SPPI.csv")
-road=load(DATA+"/Road/Eurostat_Road_Freight_Price_Index_SPPI.csv")
-frair=pd.read_csv(RB+"/data/FR_air_freight_INSEE_010766683.csv", comment="#")
+air=load(RAW/"eurostat_sts_sepp_q_H51_air.csv")
+road=load(RAW/"eurostat_sts_sepp_q_H494_road.csv")
+frair=pd.read_csv(ROOT/"data"/"FR_air_freight_INSEE_010766683.csv", comment="#")
 frair["date"]=pd.to_datetime(frair["date"]); frair=frair[["date","geo","mode","value"]]
 
 def tidy(f,mode,geos):
@@ -65,22 +66,25 @@ def run(geos, inject_fr):
         return round(float(np.mean(v)),2)
     R["prem_air"]=prem("air"); R["prem_road"]=prem("road")
     R["ratio"]=round(max(R["cv_mean_air"],R["cv_mean_road"])/min(R["cv_mean_air"],R["cv_mean_road"]),2)
+    # The README, dashboard and report quote these variants: population standard deviation
+    # for CV, and a band averaged per market first, incomplete years included.
+    cvd=comp.groupby(["mode","geo"])["value"].agg(lambda s:s.std(ddof=0)/s.mean()).groupby("mode").mean()
+    yr=comp.groupby(["mode","geo","year"])["value"].agg(lambda s:(s.max()-s.min())/s.mean()*100)
+    bd=yr.groupby(["mode","geo"]).mean().groupby("mode").mean()
+    R["dashboard"]={"cv_mean_air":round(float(cvd["air"]),4),"cv_mean_road":round(float(cvd["road"]),4),
+        "cv_ratio":round(float(cvd["air"]/cvd["road"]),2),
+        "band_air":round(float(bd["air"]),2),"band_road":round(float(bd["road"]),2),
+        "definition":"CV with population std (ddof=0), mean of markets; band = (max-min)/mean per market-year, averaged per market then across markets, incomplete years included"}
     R["comp"]=comp
     return R
 
 G5=["DE","IT","ES","NL","PL"]; G6=["DE","IT","ES","NL","PL","FR"]
 r5=run(G5,False); r6=run(G6,True)
 
-print("##### BASELINE 5-COUNTRY (should match results.json) #####")
+print("##### BASELINE 5-COUNTRY #####")
 print(r5["cv_pivot"]); print("cv_mean air",r5["cv_mean_air"],"road",r5["cv_mean_road"],"ratio",r5["ratio"])
 print("levene",r5["levene"]); print("kw_air",r5["kw_air"]["stat"],r5["kw_air"]["p"],"peak",r5["kw_air"]["peak"]); print("kw_road",r5["kw_road"]["stat"],r5["kw_road"]["p"])
 print("band air/road",r5["band_air"],r5["band_road"],"prem air/road",r5["prem_air"],r5["prem_road"])
-# compare to stored results.json
-try:
-    js=json.load(open(RB+"/results/results.json"))
-    print("STORED cv_mean_air",js.get("cv_mean_air"),"road",js.get("cv_mean_road"),"levene_p",js["levene_pooled"]["p"],"kw_air_stat",js["kruskal_air"]["stat"])
-except Exception as e: print("no stored",e)
-
 print("\n##### 6-COUNTRY (with France) #####")
 print(r6["cv_pivot"]); print("cv_mean air",r6["cv_mean_air"],"road",r6["cv_mean_road"],"ratio",r6["ratio"])
 print("windows_FR",r6["common_windows"].get("FR"))
@@ -90,20 +94,21 @@ print("FR_CV", r6["cv_pivot"].loc["FR"].to_dict())
 
 # write 6-country outputs
 comp=r6["comp"]
-comp[["date","geo","mode","value"]].to_csv(RB+"/data/processed/prices_tidy_6.csv",index=False)
-comp[["date","geo","mode","value","value_z","roll_std_4q","pct_qoq","quarter"]].to_csv(RB+"/data/processed/fact_freight_6.csv",index=False)
+comp[["date","geo","mode","value"]].to_csv(ROOT/"data"/"processed"/"prices_tidy_6.csv",index=False)
+comp[["date","geo","mode","value","value_z","roll_std_4q","pct_qoq","quarter"]].to_csv(ROOT/"data"/"processed"/"fact_freight_6.csv",index=False)
 OUT={"n_states":6,"states":G6,"common_windows":r6["common_windows"],
  "cv_by_geo":r6["cv_pivot"].reset_index().to_dict("records"),
  "cv_mean_air":r6["cv_mean_air"],"cv_mean_road":r6["cv_mean_road"],"cv_ratio":r6["ratio"],
  "levene_pooled":r6["levene"],"kruskal_air":r6["kw_air"],"kruskal_road":r6["kw_road"],
  "intra_year_band_air":r6["band_air"],"intra_year_band_road":r6["band_road"],
  "seasonal_premium_air":r6["prem_air"],"seasonal_premium_road":r6["prem_road"],
+ "dashboard_definitions":r6["dashboard"],
  "baseline_5country":{"cv_mean_air":r5["cv_mean_air"],"cv_mean_road":r5["cv_mean_road"],"cv_ratio":r5["ratio"],"levene_p":r5["levene"]["p"]},
  "france_source":"air=INSEE BDM 010766683 (CPF 51.21, base 2021, NSA); road=Eurostat H494 (I21, NSA)"}
-json.dump(OUT,open(RB+"/results/results_6.json","w"),indent=2,default=str)
+json.dump(OUT,open(ROOT/"results"/"results_6.json","w"),indent=2,default=str)
 
 # figures
-def save(fig,n): fig.tight_layout(); fig.savefig(RB+"/figures_6/"+n,dpi=120); plt.close(fig)
+def save(fig,n): fig.tight_layout(); fig.savefig(FIG/n,dpi=120); plt.close(fig)
 w=0.38; cvp=r6["cv_pivot"]
 fig,ax=plt.subplots(figsize=(10,4.5)); x=np.arange(len(G6))
 ax.bar(x-w/2,cvp["air"],w,label="air",color="#1f77b4"); ax.bar(x+w/2,cvp["road"],w,label="road",color="#d62728")
@@ -116,4 +121,4 @@ fig,ax=plt.subplots(figsize=(9,4.5))
 for m,c in [("air","#1f77b4"),("road","#d62728")]:
     s=comp[(comp["mode"]==m)&(comp.geo=="FR")]; ax.plot(s.date,s.value,label=m,color=c)
 ax.set_title("Fig 2b. France air vs road rate index (air INSEE 51.21, road Eurostat, 2021=100)"); ax.set_xlabel("Quarter"); ax.set_ylabel("Index (2021=100)"); ax.legend(); save(fig,"fig2b_FR_air_vs_road_level.png")
-print("\nFILES written: fact_freight_6.csv, prices_tidy_6.csv, results_6.json, figures_6/*"); print("DONE")
+print("\nFILES written: fact_freight_6.csv, prices_tidy_6.csv, results_6.json, figures/*"); print("DONE")

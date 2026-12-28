@@ -1,0 +1,30 @@
+name: analysis
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python code/analysis_fr.py
+      - run: python code/analysis_upgrades.py
+      - run: python code/check_results.py
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: regenerated
+          path: |
+            results/
+            figures/
+            data/processed/
