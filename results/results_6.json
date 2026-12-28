@@ -71,7 +71,7 @@
   "cv_ratio": 1.63,
   "levene_pooled": {
     "stat": 65.0344,
-    "p": 3.3105446987503768e-15,
+    "p": 3.3105446987508647e-15,
     "air_std": 0.0534,
     "road_std": 0.0158,
     "n_air": 341,
@@ -103,11 +103,19 @@
   "intra_year_band_road": 2.78,
   "seasonal_premium_air": 1.83,
   "seasonal_premium_road": 0.36,
+  "dashboard_definitions": {
+    "cv_mean_air": 0.1535,
+    "cv_mean_road": 0.0943,
+    "cv_ratio": 1.63,
+    "band_air": 7.03,
+    "band_road": 2.62,
+    "definition": "CV with population std (ddof=0), mean of markets; band = (max-min)/mean per market-year, averaged per market then across markets, incomplete years included"
+  },
   "baseline_5country": {
     "cv_mean_air": 0.1487,
     "cv_mean_road": 0.0994,
     "cv_ratio": 1.5,
-    "levene_p": 8.196817114686646e-13
+    "levene_p": 8.196817114685008e-13
   },
   "france_source": "air=INSEE BDM 010766683 (CPF 51.21, base 2021, NSA); road=Eurostat H494 (I21, NSA)"
 }

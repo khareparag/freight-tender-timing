@@ -2,21 +2,21 @@
 Adds three analyses on top of analysis_fr.py, six-state scope, comparison rules intact:
   A. Robustness: CV gap pre-COVID (to 2019-Q4) and ex-COVID (drop 2020-2022).
   B. Tender-timing backtest: peak-season lock vs trough-season lock, per market per year.
-  C. Out-of-sample seasonal check: air tail beyond the 2024-Q1 comparison cut, to 2026-Q1.
-Baseline block reproduces results_6.json before anything new runs. Air #1f77b4, road #d62728.
+  C. Out-of-sample seasonal check: air tail beyond the 2024-Q1 comparison cut.
+Baseline block must reproduce results_6.json (run analysis_fr.py first) or the script stops. Air #1f77b4, road #d62728.
 """
-import json, warnings, os
+import json, sys, warnings
+from pathlib import Path
 import numpy as np, pandas as pd
 from scipy import stats
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 warnings.filterwarnings("ignore")
 
-BASE = "/sessions/laughing-funny-turing/mnt/Liora Project"
-DATA = BASE + "/Freight_Rate_Data"
-RB   = BASE + "/Freight_Project_Workspace/Reference_Build"
-FIG  = RB + "/figures_6"
-os.makedirs(FIG, exist_ok=True)
+ROOT = Path(__file__).resolve().parents[1]
+RAW  = ROOT / "data" / "raw"
+FIG  = ROOT / "figures"
+FIG.mkdir(exist_ok=True)
 CUT = pd.Timestamp(2024, 3, 31)
 G6 = ["DE", "IT", "ES", "NL", "PL", "FR"]
 AIR_C, ROAD_C = "#1f77b4", "#d62728"
@@ -31,9 +31,9 @@ def load(path):
     f["date"] = f["TIME_PERIOD"].map(qend)
     return f
 
-air  = load(DATA + "/Air/Eurostat_Air_Transport_Price_Index_SPPI.csv")
-road = load(DATA + "/Road/Eurostat_Road_Freight_Price_Index_SPPI.csv")
-frair = pd.read_csv(RB + "/data/FR_air_freight_INSEE_010766683.csv", comment="#")
+air  = load(RAW / "eurostat_sts_sepp_q_H51_air.csv")
+road = load(RAW / "eurostat_sts_sepp_q_H494_road.csv")
+frair = pd.read_csv(ROOT / "data" / "FR_air_freight_INSEE_010766683.csv", comment="#")
 frair["date"] = pd.to_datetime(frair["date"])
 frair = frair[["date", "geo", "mode", "value"]]
 
@@ -69,10 +69,12 @@ def cv_table(frame):
 # ---- baseline check against results_6.json ----
 cvp = cv_table(comp)
 base_air, base_road = round(float(cvp["air"].mean()), 4), round(float(cvp["road"].mean()), 4)
-stored = json.load(open(RB + "/results/results_6.json"))
+stored = json.load(open(ROOT / "results" / "results_6.json"))
 ok = (abs(base_air - stored["cv_mean_air"]) < 1e-4) and (abs(base_road - stored["cv_mean_road"]) < 1e-4)
 print("BASELINE CHECK", "PASS" if ok else "FAIL", base_air, base_road,
       "stored", stored["cv_mean_air"], stored["cv_mean_road"])
+if not ok:
+    sys.exit("Baseline does not reproduce results_6.json, stopping before the upgrade analyses.")
 
 # =====================================================================
 # A. ROBUSTNESS
@@ -172,7 +174,7 @@ print("\nB. BACKTEST air pooled", bt_air, "\n   air per geo", bt_air_geo,
       "\n   air operational-lock variant", bt_air_op, "\n   road pooled", bt_road)
 
 # =====================================================================
-# C. OUT-OF-SAMPLE (air tail beyond 2024-Q1, to 2026-Q1)
+# C. OUT-OF-SAMPLE (air tail beyond 2024-Q1, to the latest published quarter)
 # =====================================================================
 tail = air_full[air_full.date > pd.Timestamp(2023, 12, 31)].copy()
 tail["quarter"] = tail["date"].dt.quarter
@@ -182,15 +184,19 @@ print("\nC. TAIL COVERAGE\n", cov)
 
 oos = {"coverage": {g: [str(cov.loc[g, "min"].date()), str(cov.loc[g, "max"].date()),
                         int(cov.loc[g, "count"])] for g in cov.index}}
-recs = []
+OOS_YEARS = range(2024, int(tail["year"].max()) + 1)
+recs, partial = [], []
 for g in G6:
     gg = air_full[air_full.geo == g].sort_values("date").set_index("date")
     gg["pct_qoq"] = gg["value"].pct_change()
-    for y in (2024, 2025):
+    for y in OOS_YEARS:
         yr = gg[gg.index.year == y]
-        if yr.shape[0] < 4:
-            continue
         q2 = yr[yr.index.quarter == 2]["pct_qoq"]
+        if yr.shape[0] < 4:
+            if len(q2):
+                partial.append({"geo": g, "year": y, "q2_qoq_pct": round(float(q2.iloc[0]) * 100, 2),
+                                "latest_quarter": f"{y}-Q{yr.index.quarter.max()}"})
+            continue
         mid = yr[yr.index.quarter.isin([2, 3])]["value"].mean()
         tro = yr[yr.index.quarter.isin([1, 4])]["value"].mean()
         recs.append({"geo": g, "year": y,
@@ -198,6 +204,8 @@ for g in G6:
                      "midyear_premium_pct": round(float((mid - tro) / yr["value"].mean() * 100), 2)})
 oos_df = pd.DataFrame(recs)
 oos["per_geo_year"] = oos_df.to_dict("records")
+# Years without a Q4 yet: only the Q2 rise can be tested, so they stay out of the pooled rates.
+oos["incomplete_years_q2"] = partial
 if len(oos_df):
     oos["q2_rise_hit_rate_pct"] = round(float((oos_df.q2_qoq_pct > 0).mean() * 100), 1)
     oos["premium_positive_hit_rate_pct"] = round(float((oos_df.midyear_premium_pct > 0).mean() * 100), 1)
@@ -219,12 +227,13 @@ print(oos_df)
 # FIGURES 13-15
 # =====================================================================
 def save(fig, n):
-    fig.tight_layout(); fig.savefig(FIG + "/" + n, dpi=120); plt.close(fig)
+    fig.tight_layout(); fig.savefig(FIG / n, dpi=120); plt.close(fig)
 
 # fig13: backtest edge distribution by market
 fig, ax = plt.subplots(figsize=(10, 4.5))
 data = [bt_air_df[bt_air_df.geo == g]["edge_pct"].values for g in G6]
-bp = ax.boxplot(data, labels=G6, patch_artist=True, medianprops=dict(color="black"))
+bp = ax.boxplot(data, patch_artist=True, medianprops=dict(color="black"))
+ax.set_xticklabels(G6)
 for b in bp["boxes"]:
     b.set_facecolor(AIR_C); b.set_alpha(0.55)
 ax.axhline(0, color="grey", lw=0.8)
@@ -241,7 +250,7 @@ cols = {"DE": "#1f77b4", "IT": "#ff7f0e", "ES": "#2ca02c", "NL": "#9467bd", "PL"
 for g in G6:
     s = show[show.geo == g]
     ax.plot(s.date, s.value, label=g, color=cols[g], lw=1.6)
-for y in (2024, 2025):
+for y in OOS_YEARS:
     ax.axvspan(pd.Timestamp(y, 4, 1), pd.Timestamp(y, 6, 30), color=AIR_C, alpha=0.12)
 ax.axvline(CUT, color="black", lw=1.0, ls=":", label="comparison cut 2024-Q1")
 ax.set_title("Fig 14. Out-of-sample check: air rate index beyond the comparison window (Q2 shaded)")
@@ -265,7 +274,8 @@ ax.set_ylabel("Mean CV (std/mean of level)"); ax.legend()
 save(fig, "fig15_robustness_cv.png")
 
 # =====================================================================
-OUT = {"built": "2026-07-02",
+SOURCES = json.load(open(RAW / "SOURCES.json", encoding="utf-8"))
+OUT = {"data_retrieved": SOURCES["retrieved"],
        "baseline_check": {"pass": bool(ok), "cv_mean_air": base_air, "cv_mean_road": base_road},
        "robustness": {"pre_covid": rob_pre, "ex_covid": rob_ex},
        "backtest_air": {"pooled": bt_air, "per_geo": bt_air_geo,
@@ -274,6 +284,6 @@ OUT = {"built": "2026-07-02",
        "backtest_road_contrast": bt_road,
        "out_of_sample_air": oos,
        "figures": ["fig13_tender_backtest.png", "fig14_oos_seasonal.png", "fig15_robustness_cv.png"]}
-json.dump(OUT, open(RB + "/results/results_upgrades.json", "w"), indent=2, default=str)
-bt_air_df.round(3).to_csv(RB + "/results/backtest_air_geo_years.csv", index=False)
+json.dump(OUT, open(ROOT / "results" / "results_upgrades.json", "w"), indent=2, default=str)
+bt_air_df.round(3).to_csv(ROOT / "results" / "backtest_air_geo_years.csv", index=False)
 print("\nWROTE results_upgrades.json, backtest_air_geo_years.csv, fig13-15. DONE")

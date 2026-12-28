@@ -2,9 +2,9 @@
 # Title: Indices des prix de production des services francais pour l'ensemble des marches (BtoAll) - CPF 51.21 - Transport aerien de fret
 # Base: 2021=100 | Frequency: quarterly | Adjustment: donnees brutes (NSA) | Champ: France metropolitaine
 # Concept: SPPI producer price index, air FREIGHT (NACE/CPF 51.21)
-# Range: 2006 Q1 to 2026 Q1 | Paru le 28/05/2026 | Retrieved 29/06/2026 from insee.fr
-# Flags in source: (r) revised, (p) provisional. geo=FR, mode=air.
-# NOTE: report's other 5 countries use Eurostat H51 (air transport division). This FR series is 51.21 (freight only). Document the level difference before merging.
+# Range: 2006-Q1 to 2026-Q3 | Source last update 2026-11-26 | Retrieved 2026-12-28 from https://api.insee.fr/series/BDM/data/SERIES_BDM/010766683
+# Provisional in source: 2026-Q1, 2026-Q2, 2026-Q3. geo=FR, mode=air.
+# NOTE: the other 5 countries use Eurostat H51 (air transport division, passenger included). This FR series is 51.21 (freight only).
 date,geo,mode,value
 2006-03-31,FR,air,61.6
 2006-06-30,FR,air,62.7
@@ -85,5 +85,7 @@ date,geo,mode,value
 2025-03-31,FR,air,90.2
 2025-06-30,FR,air,82.4
 2025-09-30,FR,air,80.6
-2025-12-31,FR,air,86.3
-2026-03-31,FR,air,88.8
+2025-12-31,FR,air,86.8
+2026-03-31,FR,air,88.4
+2026-06-30,FR,air,88.2
+2026-09-30,FR,air,86.5

@@ -1,11 +1,19 @@
 # Data sources and provenance
 
+Last refreshed: 28 December 2026. Exact URLs, source update dates and the latest quarter per
+market are in [raw/SOURCES.json](raw/SOURCES.json). `python code/fetch_data.py` repeats the download.
+
+## Licence of the data
+The CSV files under data/ derive from Eurostat and INSEE open data and remain subject to their
+respective reuse terms (attribution required). The MIT licence in this repository covers the
+code and documentation only.
+
 ## Eurostat (five states air, six states road)
 - Dataflow: sts_sepp_q (Services Producer Prices, quarterly).
 - Air: NACE H51 (air transport, passenger included). Road: NACE H49.4 (coded H494).
 - Filters: indic_bt = PRC_PRR, unit = I21 (index 2021=100), s_adj = NSA.
-- Download (no key): https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/sts_sepp_q?format=SDMX-CSV&compressed=false
-  then filter locally. Attribution: (c) European Union, Eurostat, reuse permitted with attribution.
+- Files: raw/eurostat_sts_sepp_q_H51_air.csv and raw/eurostat_sts_sepp_q_H494_road.csv,
+  as downloaded (no key). Attribution: (c) European Union, Eurostat, reuse permitted with attribution.
 
 ## INSEE (French air)
 - Series 010766683, CPF 51.21 air freight, base 2021=100, donnees brutes (NSA),
@@ -27,5 +35,11 @@ this wherever France appears.
   windows per market, comparison cut 2024-Q1.
 - data/processed/fact_freight_6.csv: the dashboard fact table (adds z-score, rolling
   volatility, quarter-on-quarter change, quarter).
-- results/results_6.json and results/results_upgrades.json: machine-readable results;
-  every number in the reports and README is checked against these.
+- results/results_6.json and results/results_upgrades.json: machine-readable results.
+  code/check_results.py checks the main README figures against them.
+
+## Refresh log
+- 28 December 2026: air extended to 2026-Q3 for all six markets. Road has no newer quarters at
+  the source. All series match the earlier data inside the comparison window. Later quarters
+  revised at the source: Spain in 2025, France 2025-Q4 and 2026-Q1. The French 2026
+  quarters are provisional.

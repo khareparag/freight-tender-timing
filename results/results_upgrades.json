@@ -1,5 +1,5 @@
 {
-  "built": "2026-07-02",
+  "data_retrieved": "2026-12-28",
   "baseline_check": {
     "pass": true,
     "cv_mean_air": 0.155,
@@ -44,7 +44,7 @@
       "cv_mean_road": 0.0456,
       "cv_ratio": 1.41,
       "levene_stat": 56.77,
-      "levene_p": 2.385855835785382e-13,
+      "levene_p": 2.385855835785676e-13,
       "chg_std_air": 0.0287,
       "chg_std_road": 0.0131,
       "n_air_levels": 252,
@@ -89,7 +89,7 @@
       "cv_mean_road": 0.0938,
       "cv_ratio": 1.35,
       "levene_stat": 72.92,
-      "levene_p": 1.4475090650616667e-16,
+      "levene_p": 1.4475090650612689e-16,
       "chg_std_air": 0.032,
       "chg_std_road": 0.0129,
       "n_air_levels": 277,
@@ -179,33 +179,33 @@
     "coverage": {
       "DE": [
         "2024-03-31",
-        "2025-12-31",
-        8
+        "2026-09-30",
+        11
       ],
       "ES": [
         "2024-03-31",
-        "2025-12-31",
-        8
+        "2026-09-30",
+        11
       ],
       "FR": [
         "2024-03-31",
-        "2026-03-31",
-        9
+        "2026-09-30",
+        11
       ],
       "IT": [
         "2024-03-31",
-        "2025-12-31",
-        8
+        "2026-09-30",
+        11
       ],
       "NL": [
         "2024-03-31",
-        "2025-12-31",
-        8
+        "2026-09-30",
+        11
       ],
       "PL": [
         "2024-03-31",
-        "2025-12-31",
-        8
+        "2026-09-30",
+        11
       ]
     },
     "per_geo_year": [
@@ -242,8 +242,8 @@
       {
         "geo": "ES",
         "year": 2025,
-        "q2_qoq_pct": 12.62,
-        "midyear_premium_pct": 10.09
+        "q2_qoq_pct": 12.9,
+        "midyear_premium_pct": 10.07
       },
       {
         "geo": "NL",
@@ -279,17 +279,75 @@
         "geo": "FR",
         "year": 2025,
         "q2_qoq_pct": -8.65,
-        "midyear_premium_pct": -7.95
+        "midyear_premium_pct": -8.24
+      }
+    ],
+    "incomplete_years_q2": [
+      {
+        "geo": "DE",
+        "year": 2026,
+        "q2_qoq_pct": 6.14,
+        "latest_quarter": "2026-Q3"
+      },
+      {
+        "geo": "IT",
+        "year": 2026,
+        "q2_qoq_pct": 3.48,
+        "latest_quarter": "2026-Q3"
+      },
+      {
+        "geo": "ES",
+        "year": 2026,
+        "q2_qoq_pct": 9.07,
+        "latest_quarter": "2026-Q3"
+      },
+      {
+        "geo": "NL",
+        "year": 2026,
+        "q2_qoq_pct": 11.22,
+        "latest_quarter": "2026-Q3"
+      },
+      {
+        "geo": "PL",
+        "year": 2026,
+        "q2_qoq_pct": 2.85,
+        "latest_quarter": "2026-Q3"
+      },
+      {
+        "geo": "FR",
+        "year": 2026,
+        "q2_qoq_pct": -0.23,
+        "latest_quarter": "2026-Q3"
       }
     ],
     "q2_rise_hit_rate_pct": 83.3,
     "premium_positive_hit_rate_pct": 58.3,
-    "mean_q2_qoq_pct": 4.07,
-    "mean_midyear_premium_pct": 2.06,
+    "mean_q2_qoq_pct": 4.1,
+    "mean_midyear_premium_pct": 2.03,
     "q1_2026_softness": [
       {
+        "geo": "DE",
+        "q1_2026_qoq_pct": -2.6
+      },
+      {
+        "geo": "IT",
+        "q1_2026_qoq_pct": -7.34
+      },
+      {
+        "geo": "ES",
+        "q1_2026_qoq_pct": -6.85
+      },
+      {
+        "geo": "NL",
+        "q1_2026_qoq_pct": -1.85
+      },
+      {
+        "geo": "PL",
+        "q1_2026_qoq_pct": 0.0
+      },
+      {
         "geo": "FR",
-        "q1_2026_qoq_pct": 2.9
+        "q1_2026_qoq_pct": 1.84
       }
     ]
   },
